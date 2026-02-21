@@ -34,4 +34,24 @@ posts.command("get <urn>").description("Get a specific post with engagement stat
 posts.command("delete <urn>").description("Delete a post")
   .action(async (urn: string) => { const { deletePost } = await import("./commands/posts.js"); await deletePost(urn); });
 
+// --- comments ---
+const comments = program.command("comments").description("Manage comments on LinkedIn posts (requires Community Management API)");
+comments.command("list <post-urn>").description("List comments on a post")
+  .option("-n, --count <number>", "Number of comments to fetch", "20")
+  .action(async (postUrn: string, opts: { count: string }) => {
+    const { listComments } = await import("./commands/comments.js");
+    await listComments(postUrn, parseInt(opts.count, 10));
+  });
+comments.command("create <post-urn>").description("Add a comment to a post")
+  .requiredOption("--text <text>", "Comment text")
+  .action(async (postUrn: string, opts: { text: string }) => {
+    const { createComment } = await import("./commands/comments.js");
+    await createComment(postUrn, opts.text);
+  });
+comments.command("delete <post-urn> <comment-id>").description("Delete a comment")
+  .action(async (postUrn: string, commentId: string) => {
+    const { deleteComment } = await import("./commands/comments.js");
+    await deleteComment(postUrn, commentId);
+  });
+
 program.parse();

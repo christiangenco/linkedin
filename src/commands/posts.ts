@@ -49,10 +49,20 @@ export async function listPosts(count: number): Promise<void> {
   const personId = requirePersonId();
   const authorUrn = `urn:li:person:${personId}`;
 
-  const result = (await linkedinApi("GET", "/rest/posts", {
-    params: { author: authorUrn, q: "author", count: count.toString(), sortBy: "LAST_MODIFIED" },
-    token,
-  })) as { elements: Array<Record<string, unknown>> };
+  let result: { elements: Array<Record<string, unknown>> };
+  try {
+    result = (await linkedinApi("GET", "/rest/posts", {
+      params: { author: authorUrn, q: "author", count: count.toString() },
+      token,
+    })) as { elements: Array<Record<string, unknown>> };
+  } catch (err: unknown) {
+    if (err instanceof Error && (err.message.includes("ACCESS_DENIED") || err.message.includes("Not enough permissions"))) {
+      console.error("❌ Access denied. Reading posts requires the Community Management API product.");
+      console.error("   Request it at: https://www.linkedin.com/developers/apps → Products → Community Management API");
+      process.exit(1);
+    }
+    throw err;
+  }
 
   if (!result.elements || result.elements.length === 0) { console.log("No posts found."); return; }
 

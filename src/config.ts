@@ -8,7 +8,7 @@ const PKG_ROOT = path.resolve(__dirname, "..");
 
 dotenv.config({ path: path.join(PKG_ROOT, ".env") });
 
-export const LINKEDIN_VERSION = "202402";
+export const LINKEDIN_VERSION = "202503";
 
 export interface Config {
   clientId: string;
