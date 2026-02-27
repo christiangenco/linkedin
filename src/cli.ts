@@ -4,13 +4,16 @@ const program = new Command();
 program.name("linkedin").description("CLI tool for posting to LinkedIn and checking engagement").version("0.1.0");
 
 const auth = program.command("auth").description("Authenticate with LinkedIn");
-auth.command("login", { isDefault: true }).description("Run OAuth flow to get an access token").action(async () => {
-  const { runAuth } = await import("./commands/auth.js"); await runAuth();
+auth.command("login", { isDefault: true }).description("Run OAuth flow for writer app (posts create/delete)").action(async () => {
+  const { runAuth } = await import("./commands/auth.js"); await runAuth("writer");
 });
-auth.command("refresh").description("Refresh the access token using the refresh token").action(async () => {
-  const { refreshAuth } = await import("./commands/auth.js"); await refreshAuth();
+auth.command("reader").description("Run OAuth flow for reader app (posts list/get, comments)").action(async () => {
+  const { runAuth } = await import("./commands/auth.js"); await runAuth("reader");
 });
-auth.command("status").description("Check current token validity").action(async () => {
+auth.command("refresh").description("Refresh the access token").option("--reader", "Refresh the reader app token instead").action(async (opts) => {
+  const { refreshAuth } = await import("./commands/auth.js"); await refreshAuth(opts.reader ? "reader" : "writer");
+});
+auth.command("status").description("Check token validity for both apps").action(async () => {
   const { authStatus } = await import("./commands/auth.js"); await authStatus();
 });
 

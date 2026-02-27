@@ -1,8 +1,8 @@
-import { requireAccessToken, requirePersonId } from "../config.js";
+import { requireAccessToken, requirePersonId, type AppRole } from "../config.js";
 import { linkedinApi } from "../api.js";
 
 export async function listComments(postUrn: string, count: number): Promise<void> {
-  const token = requireAccessToken();
+  const token = requireAccessToken("reader");
   const encodedUrn = encodeURIComponent(postUrn);
 
   try {
@@ -41,7 +41,7 @@ export async function listComments(postUrn: string, count: number): Promise<void
 }
 
 export async function createComment(postUrn: string, text: string): Promise<void> {
-  const token = requireAccessToken();
+  const token = requireAccessToken("reader");
   const personId = requirePersonId();
   const encodedUrn = encodeURIComponent(postUrn);
 
@@ -65,7 +65,7 @@ export async function createComment(postUrn: string, text: string): Promise<void
 }
 
 export async function deleteComment(postUrn: string, commentId: string): Promise<void> {
-  const token = requireAccessToken();
+  const token = requireAccessToken("reader");
   const encodedPostUrn = encodeURIComponent(postUrn);
   const encodedCommentId = encodeURIComponent(commentId);
 

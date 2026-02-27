@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { requireAccessToken, requirePersonId } from "../config.js";
+import { requireAccessToken, requirePersonId, type AppRole } from "../config.js";
 import { linkedinApi, initializeImageUpload, uploadImageBinary } from "../api.js";
 
 interface CreatePostOptions {
@@ -45,7 +45,7 @@ export async function createPost(opts: CreatePostOptions): Promise<void> {
 }
 
 export async function listPosts(count: number): Promise<void> {
-  const token = requireAccessToken();
+  const token = requireAccessToken("reader");
   const personId = requirePersonId();
   const authorUrn = `urn:li:person:${personId}`;
 
@@ -85,7 +85,7 @@ export async function listPosts(count: number): Promise<void> {
 }
 
 export async function getPost(postUrn: string): Promise<void> {
-  const token = requireAccessToken();
+  const token = requireAccessToken("reader");
   const encodedUrn = encodeURIComponent(postUrn);
   const post = (await linkedinApi("GET", `/rest/posts/${encodedUrn}`, { token })) as Record<string, unknown>;
 
